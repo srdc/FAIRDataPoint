@@ -194,14 +194,16 @@ public class MemberService {
 
     @Transactional
     public <T> void deleteMembers(UserAccount user) {
-        final Long sid = (Long) entityManager
+        final List<?> sids = entityManager
                 .createNativeQuery("SELECT s.id FROM acl_sid s WHERE s.sid = :userUuid")
                 .setParameter("userUuid", user.getUuid().toString())
-                .getSingleResult();
+                .getResultList();
 
-        entityManager.createNativeQuery("DELETE FROM acl_entry WHERE sid = :sid")
-                .setParameter("sid", sid)
-                .executeUpdate();
+        for (Object sid : sids) {
+            entityManager.createNativeQuery("DELETE FROM acl_entry WHERE sid = :sid")
+                    .setParameter("sid", ((Number) sid).longValue())
+                    .executeUpdate();
+        }
 
         aclCache.clearCache();
     }
