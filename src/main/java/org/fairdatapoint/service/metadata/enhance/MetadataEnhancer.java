@@ -56,6 +56,8 @@ import static org.fairdatapoint.util.ValueFactoryHelper.l;
 @Service
 public class MetadataEnhancer {
 
+    private static final IRI PROF_PROFILE = i("http://www.w3.org/ns/dx/prof/Profile");
+
     @Value("${metadataProperties.accessRightsDescription:This resource has no access restriction}")
     private String accessRightsDescription;
 
@@ -159,9 +161,10 @@ public class MetadataEnhancer {
     }
 
     public void enhanceWithResourceDefinition(IRI entityUri, ResourceDefinition definition, Model resultRdf) {
-        resultRdf.add(entityUri, DCTERMS.CONFORMS_TO, profileService.getProfileUri(definition));
-        resultRdf.add(profileService.getProfileUri(definition), RDFS.LABEL,
-                l(format("%s Profile", definition.getName())));
+        final IRI profileUri = profileService.getProfileUri(definition);
+        resultRdf.add(entityUri, DCTERMS.CONFORMS_TO, profileUri);
+        resultRdf.add(profileUri, RDF.TYPE, DCTERMS.STANDARD);
+        resultRdf.add(profileUri, RDFS.LABEL, l(format("%s Profile", definition.getName())));
         if (definition.isRoot()) {
             resultRdf.add(entityUri, FDP.FDPSOFTWAREVERSION, l(format("FDP:%s", appInfoContributor.getFdpVersion())));
             resultRdf.add(entityUri, DCAT.ENDPOINT_URL, i(persistentUrl));
