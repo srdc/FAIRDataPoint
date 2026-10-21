@@ -160,6 +160,13 @@ public class MetadataEnhancer {
         }
     }
 
+    public void removeLinks(ResourceDefinition definition, String url, Model metadata) {
+        for (ResourceDefinitionChild child : definition.getChildren()) {
+            final ResourceDefinition rdChild = resourceDefinitionCache.getByUuid(child.getTarget().getUuid());
+            metadata.remove(i(format("%s/%s/", url, rdChild.getUrlPrefix())), null, null);
+        }
+    }
+
     public void enhanceWithResourceDefinition(IRI entityUri, ResourceDefinition definition, Model resultRdf) {
         final IRI profileUri = profileService.getProfileUri(definition);
         resultRdf.add(entityUri, DCTERMS.CONFORMS_TO, profileUri);
