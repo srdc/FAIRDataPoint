@@ -29,10 +29,13 @@ import org.fairdatateam.rdf.resolver.api.ResourceResolver;
 import org.fairdatateam.rdf.resolver.core.ContentNegotiationStrategy;
 import org.fairdatateam.rdf.resolver.core.CoreResourceResolver;
 import org.fairdatateam.rdf.resolver.core.PathExtensionStrategy;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Optional;
 
 import lombok.extern.slf4j.Slf4j;
 import org.fairdatapoint.api.dto.label.LabelDTO;
+import org.fairdatapoint.entity.exception.ValidationException;
 import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.Literal;
 import org.eclipse.rdf4j.model.Model;
@@ -59,8 +62,8 @@ public class LabelService {
 
     @Cacheable
     public Optional<LabelDTO> getLabel(String iri, String lang) {
+        final IRI subject = toIri(iri);
         try {
-            final IRI subject = i(iri);
             return resolver.resolveResource(iri)
                     .flatMap(model -> {
                         return getPropertyLiteralByLanguage(model, subject, SKOS.PREF_LABEL, lang)
@@ -74,6 +77,18 @@ public class LabelService {
             log.warn("Unable to resolve label for {} (lang {}): {}",
                     iri, lang, exception.getMessage());
             return Optional.empty();
+        }
+    }
+
+    private static IRI toIri(String iri) {
+        try {
+            if (iri == null || !new URI(iri).isAbsolute()) {
+                throw new ValidationException("Not an absolute IRI: " + iri);
+            }
+            return i(iri);
+        }
+        catch (URISyntaxException | IllegalArgumentException exception) {
+            throw new ValidationException("Not an absolute IRI: " + iri);
         }
     }
 

@@ -51,6 +51,6 @@ public class LabelController {
 
         return label
                 .map(labelDTO -> new ResponseEntity<>(labelDTO, HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 }
