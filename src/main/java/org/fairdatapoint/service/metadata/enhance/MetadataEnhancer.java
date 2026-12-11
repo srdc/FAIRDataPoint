@@ -35,6 +35,7 @@ import org.fairdatapoint.vocabulary.DATACITE;
 import org.fairdatapoint.vocabulary.FDP;
 import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.Model;
+import org.eclipse.rdf4j.model.Resource;
 import org.eclipse.rdf4j.model.vocabulary.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -42,7 +43,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static java.lang.String.format;
@@ -112,7 +115,7 @@ public class MetadataEnhancer {
 
         // Add label
         if (containsObject(metadata, uri.stringValue(), DCTERMS.TITLE.stringValue())) {
-            setLabel(metadata, uri, getTitle(metadata));
+            setLabel(metadata, uri, getTitle(metadata, uri));
         }
 
         // Add default language
@@ -165,6 +168,10 @@ public class MetadataEnhancer {
             final ResourceDefinition rdChild = resourceDefinitionCache.getByUuid(child.getTarget().getUuid());
             metadata.remove(i(format("%s/%s/", url, rdChild.getUrlPrefix())), null, null);
         }
+        final Set<Resource> containers =
+                new HashSet<>(metadata.filter(null, RDF.TYPE, LDP.DIRECT_CONTAINER).subjects());
+        containers.addAll(metadata.filter(null, LDP.MEMBERSHIP_RESOURCE, null).subjects());
+        containers.forEach(container -> metadata.remove(container, null, null));
     }
 
     public void enhanceWithResourceDefinition(IRI entityUri, ResourceDefinition definition, Model resultRdf) {

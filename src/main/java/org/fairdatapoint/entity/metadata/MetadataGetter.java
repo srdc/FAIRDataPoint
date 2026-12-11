@@ -27,6 +27,7 @@ import org.fairdatapoint.vocabulary.FDP;
 import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.Literal;
 import org.eclipse.rdf4j.model.Model;
+import org.eclipse.rdf4j.model.Resource;
 import org.eclipse.rdf4j.model.vocabulary.DCAT;
 import org.eclipse.rdf4j.model.vocabulary.DCTERMS;
 import org.eclipse.rdf4j.model.vocabulary.RDF;
@@ -74,6 +75,10 @@ public class MetadataGetter {
     // ---------------------------------------------------------------------
     public static Literal getTitle(Model metadata) {
         return l(getObjectBy(metadata, null, DCTERMS.TITLE));
+    }
+
+    public static Literal getTitle(Model metadata, Resource subject) {
+        return l(getObjectBy(metadata, subject, DCTERMS.TITLE));
     }
 
     public static Literal getLabel(Model metadata) {
