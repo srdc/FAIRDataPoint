@@ -1,10 +1,49 @@
 # Changelog
 
+## HealthDCAT-AP Release 9
+
+- R9 spec: https://data.health.europa.eu/healthdcat-ap/releases/release-9/
+- R9 changelog: https://data.health.europa.eu/healthdcat-ap/releases/release-9/changelog.html
+- R8 changelog: https://data.health.europa.eu/healthdcat-ap/releases/release-8/changelog.html
+
+### Added
+
+- `healthdcatap:trustedHealthDataHolder` on `:CustodianShape`. `shacl:minCount 1`, `shacl:maxCount 1`,
+  `shacl:datatype xsd:boolean`, with a `dash:BooleanSelectEditor`. Stored custodians without it get `false`.
+  Source: https://data.health.europa.eu/healthdcat-ap/releases/release-9/#DataHolder.trustedHealthDataHolder
+
+- `healthdcatap:hdabCoordinator` on `DatasetShape`. `shacl:maxCount 1`, optional section, resolved against
+  `:HDABShape`.
+  Source: https://data.health.europa.eu/healthdcat-ap/releases/release-9/#Dataset.hdabCoordinator
+
+- `dct:title` on `:CSVWTableGroupShape`, `shacl:minCount 1`.
+  Source: https://data.health.europa.eu/healthdcat-ap/releases/release-8/changelog.html
+
+- `Rdf_Migration_0006_HealthDCATAP_R9`, which rewrites the records of the main and the drafts store to the R9
+  terms. How to run it offline: `docs/healthdcat-ap-r9-migration.md`.
+
+### Updated
+
+- The `healthdcatap:` namespace is `https://data.health.europa.eu/healthdcat-ap/ns/health/` in the Resource and
+  Dataset schemas, the Data Dictionary child relation (`hasVariables`) and the Health Category search filter.
+  Source: https://data.health.europa.eu/healthdcat-ap/releases/release-9/changelog.html
+
+- `csvw:titles` on `:CSVWColumnShape` is now `csvw:title`, and `csvw:name` has `shacl:maxCount 1`.
+  Source: https://data.health.europa.eu/healthdcat-ap/releases/release-8/changelog.html, and
+  https://code.europa.eu/healthdataeu/healthdcat-ap/-/issues/20
+
+- The HealthData@EU vocabularies are published on `https://hdeu-dcat.data.health.europa.eu/`.
+  Source: https://data.health.europa.eu/healthdcat-ap/releases/release-8/changelog.html
+
+- The Resource, Dataset and CSVWTableGroup schemas are version 2.0.0; the previous versions are kept as legacy.
+
+## HealthDCAT-AP Release 7
+
 - R7 spec: https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-7/
 - R7 changelog: https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-7/changelog.html
 - R6 changelog: https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-6/changelog.html
 
-## Added
+### Added
 
 - `healthdcatap:hasStructuredData` on `DatasetShape`. `shacl:minCount 1`, `shacl:maxCount 1`,
   `shacl:datatype xsd:boolean`, placed in the mandatory section with a `dash:BooleanSelectEditor`.
@@ -59,7 +98,7 @@
   Source: https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-7/#healthdcatapminTypicalAge
   and the neighbouring rows of the same Dataset property table.
 
-## Updated
+### Updated
 
 - `dct:accessRights` on `DatasetShape` is now `shacl:minCount 1`, `shacl:maxCount 1` and restricted
   with `shacl:in` to the three access-right IRIs (`PUBLIC`, `NON_PUBLIC`, `RESTRICTED`), rendered
@@ -95,7 +134,7 @@
   Source: https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-7/context/healthdcat-cardinality-rules.json
   (the `PUBLIC` block, entries whose `requirement` is `Mandatory`).
 
-## Removed
+### Removed
 
 - The `dcat:contactPoint` vCard fields on `:HDABShape` and `:PublisherShape`. Agent contact details
   are held only as `cv:contactPoint`. `:ContactPointShape` itself is retained, because the Dataset
