@@ -1,0 +1,59 @@
+# HealthDCAT-AP R7 to R9: rewrites the stored records in place. Run on the main and on the drafts store.
+# Can be run again, a second run changes nothing. See docs/healthdcat-ap-r9-migration.md.
+PREFIX healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/>
+PREFIX geodcatap: <http://data.europa.eu/930/>
+
+# Predicates
+DELETE { GRAPH ?g { ?s ?p ?o } }
+INSERT { GRAPH ?g { ?s ?new ?o } }
+WHERE {
+  VALUES (?from ?to) {
+    ("http://healthdataportal.eu/ns/health#" "https://data.health.europa.eu/healthdcat-ap/ns/health/")
+    ("http://www.w3.org/ns/csvw#titles" "http://www.w3.org/ns/csvw#title")
+    ("https://hdeu-dcat.acceptance.data.health.europa.eu/" "https://hdeu-dcat.data.health.europa.eu/")
+    ("http://13.81.34.152:1101/" "https://hdeu-dcat.data.health.europa.eu/")
+  }
+  GRAPH ?g { ?s ?p ?o }
+  FILTER(STRSTARTS(STR(?p), ?from))
+  BIND(IRI(CONCAT(?to, STRAFTER(STR(?p), ?from))) AS ?new)
+} ;
+
+# Subjects
+DELETE { GRAPH ?g { ?s ?p ?o } }
+INSERT { GRAPH ?g { ?new ?p ?o } }
+WHERE {
+  VALUES (?from ?to) {
+    ("http://healthdataportal.eu/ns/health#" "https://data.health.europa.eu/healthdcat-ap/ns/health/")
+    ("http://www.w3.org/ns/csvw#titles" "http://www.w3.org/ns/csvw#title")
+    ("https://hdeu-dcat.acceptance.data.health.europa.eu/" "https://hdeu-dcat.data.health.europa.eu/")
+    ("http://13.81.34.152:1101/" "https://hdeu-dcat.data.health.europa.eu/")
+  }
+  GRAPH ?g { ?s ?p ?o }
+  FILTER(isIRI(?s) && STRSTARTS(STR(?s), ?from))
+  BIND(IRI(CONCAT(?to, STRAFTER(STR(?s), ?from))) AS ?new)
+} ;
+
+# Objects
+DELETE { GRAPH ?g { ?s ?p ?o } }
+INSERT { GRAPH ?g { ?s ?p ?new } }
+WHERE {
+  VALUES (?from ?to) {
+    ("http://healthdataportal.eu/ns/health#" "https://data.health.europa.eu/healthdcat-ap/ns/health/")
+    ("http://www.w3.org/ns/csvw#titles" "http://www.w3.org/ns/csvw#title")
+    ("https://hdeu-dcat.acceptance.data.health.europa.eu/" "https://hdeu-dcat.data.health.europa.eu/")
+    ("http://13.81.34.152:1101/" "https://hdeu-dcat.data.health.europa.eu/")
+  }
+  GRAPH ?g { ?s ?p ?o }
+  FILTER(isIRI(?o) && STRSTARTS(STR(?o), ?from))
+  BIND(IRI(CONCAT(?to, STRAFTER(STR(?o), ?from))) AS ?new)
+} ;
+
+# Custodians without the mandatory flag are not designated as trusted
+INSERT { GRAPH ?g { ?custodian healthdcatap:trustedHealthDataHolder false } }
+WHERE {
+  GRAPH ?g {
+    ?dataset geodcatap:custodian ?custodian .
+    FILTER(!isLiteral(?custodian))
+    FILTER NOT EXISTS { ?custodian healthdcatap:trustedHealthDataHolder ?trusted }
+  }
+}
