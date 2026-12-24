@@ -160,7 +160,7 @@ public abstract class AbstractMetadataService implements MetadataService {
             if (validate) {
                 metadataValidator.validate(metadata, uri, resourceDefinition);
             }
-            final Model oldMainMetadata = retrieve(uri, RepositoryMode.MAIN);
+            final Model oldMainMetadata = new LinkedHashModel(metadataRepository.find(uri, RepositoryMode.MAIN));
             if (oldMainMetadata.isEmpty()) {
                 final Model oldDraftMetadata = retrieve(uri, RepositoryMode.DRAFTS);
                 metadataEnhancer.enhance(metadata, uri, resourceDefinition, oldDraftMetadata);

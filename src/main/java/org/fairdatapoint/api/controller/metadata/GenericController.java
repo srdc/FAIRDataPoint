@@ -246,11 +246,11 @@ public class GenericController {
         final RDFFormat rdfContentType = getRdfContentType(contentType);
         final Model reqDto = read(reqBody, uri.stringValue(), rdfContentType);
         for (ResourceDefinitionChild child : rd.getChildren()) {
-            final org.eclipse.rdf4j.model.Value childEntity = getObjectBy(reqDto, null, i(child.getRelationUri()));
-            if (childEntity != null) {
+            for (Value childEntity : getObjectsBy(reqDto, uri, i(child.getRelationUri()))) {
                 reqDto.remove(i(childEntity.stringValue()), null, null);
             }
         }
+        metadataEnhancer.removeLinks(rd, persistentUrl, reqDto);
 
         // 4. Store metadata
         final Model metadata = metadataService.update(reqDto, uri, rd, true);

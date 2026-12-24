@@ -61,6 +61,7 @@ public class ProfileService {
     ) {
         final Model profile = new LinkedHashModel();
         profile.add(uri, RDF.TYPE, i(format("%sProfile", PROFILE_PREFIX)));
+        profile.add(uri, RDF.TYPE, DCTERMS.STANDARD);
         profile.add(uri, RDFS.LABEL, l(format("%s Profile", resourceDefinition.getName())));
         profile.add(
                 uri,

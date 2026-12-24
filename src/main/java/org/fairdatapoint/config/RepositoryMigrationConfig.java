@@ -29,6 +29,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 
 @Configuration
 public class RepositoryMigrationConfig {
@@ -43,6 +44,12 @@ public class RepositoryMigrationConfig {
                 new RdfProductionMigrationRunner(rdfMigrationRepository, appContext);
         mr.run();
         return mr;
+    }
+
+    @Configuration
+    @Profile(Profiles.PRODUCTION)
+    @EnableMongoRepositories(basePackageClasses = RdfMigrationRepository.class)
+    static class RdfMigrationMongoConfig {
     }
 
 }

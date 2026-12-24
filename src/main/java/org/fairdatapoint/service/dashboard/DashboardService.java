@@ -36,6 +36,7 @@ import org.fairdatapoint.service.metadata.state.MetadataStateService;
 import org.fairdatapoint.service.resource.ResourceDefinitionCache;
 import org.fairdatapoint.service.resource.ResourceDefinitionService;
 import org.eclipse.rdf4j.model.IRI;
+import org.eclipse.rdf4j.model.Literal;
 import org.eclipse.rdf4j.model.Model;
 import org.eclipse.rdf4j.model.Value;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,9 +97,10 @@ public class DashboardService {
                 memberService.getMemberForCurrentUser(metadataUri.stringValue(), Metadata.class);
         final Optional<MembershipDTO> membership = member.map(MemberDTO::getMembership);
         final MetadataState state = metadataStateService.getState(metadataUri);
+        final Literal title = getTitle(model);
         return new DashboardItemDTO(
                 metadataUri.toString(),
-                getTitle(model).getLabel(),
+                title == null ? null : title.getLabel(),
                 children
                         .stream()
                         .filter(this::childOnDashboard)
